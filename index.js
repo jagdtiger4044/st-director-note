@@ -155,11 +155,12 @@
  host.id=ID;
  const root=host.attachShadow({mode:'open'});
  root.innerHTML='<style>\
- :host{display:block;width:100%;box-sizing:border-box;flex:0 0 auto;color:var(--SmartThemeBodyColor,#eee);font-family:inherit}\
- .bar{display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center;padding:3px 6px;font-size:.85em;min-width:0}\
- .bar button{font:inherit;cursor:pointer;color:inherit;border:1px solid var(--SmartThemeBorderColor,#666);border-radius:999px;background:var(--SmartThemeBlurTintColor,#282828);padding:.27em .68em;max-width:100%;white-space:normal}\
- .bar #open{display:inline-flex;align-items:center;gap:5px}\
- .bar #open svg{display:block;flex:none;width:24px;height:24px}\
+ :host{display:block;order:2;flex:0 1 auto;min-width:0;max-width:100%;box-sizing:border-box;color:var(--SmartThemeBodyColor,#eee);font-family:inherit}\
+ .bar{display:flex;flex-wrap:wrap;gap:0 4px;align-items:center;padding:0;font-size:.85em;min-width:0}\
+ .bar #open{appearance:none;display:block;flex:none;border:0;border-radius:0;background:none;padding:0;margin:0;width:88px;height:76px;cursor:pointer}\
+ .bar #open svg{display:block;width:88px;height:76px;filter:drop-shadow(0 2px 3px #120d1d99);transition:transform .14s ease}\
+ .bar #open:hover svg{transform:translateY(-2px)}\
+ @media(prefers-reduced-motion:reduce){.bar #open svg{transition:none}}\
  .bar .status{opacity:.8;font-size:.92em;white-space:normal;overflow-wrap:anywhere}\
  dialog{--paper:#25221f;--ink:#f8eee1;--muted:#c9bcae;--rule:#52483f;--accent:#edc699;\
  width:min(480px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);\
@@ -196,7 +197,7 @@
  dialog .primary{background:var(--accent);border-color:var(--accent);color:#281d13;font-weight:650}\
  dialog .primary:hover:not(:disabled){background:#f8d8ae}\
  @media(max-width:360px){header,.content,footer{padding-inline:12px}footer{gap:5px}dialog button{padding-inline:7px}}\
- </style><div class="bar"><button type="button" id="open" aria-haspopup="dialog"><svg viewBox="0 0 32 32" width="26" height="26" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><circle cx="16" cy="16" r="14.5" fill="#443044" stroke="#A2707B"/><g stroke="#211B31" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M8.6 13.2C4.9 10.8 4.4 6.7 6.8 4.5c.4 3.2 2.5 4.1 5 5.1m11.6 3.6c3.7-2.4 4.2-6.5 1.8-8.7-.4 3.2-2.5 4.1-5 5.1" fill="#FFF0D4"/><path d="M7.6 16 4.3 14.7l1 4.1 3.4 1.7m15.7-4.5 3.3-1.3-1 4.1-3.4 1.7" fill="#E7C6F3"/><path d="M7.1 15a8.9 8.9 0 0 1 17.8 0v6.4l2 3.3-4.6-1.2-1.6 1.9H11.3l-1.6-1.9-4.6 1.2 2-3.3Z" fill="#F5F2FF"/><path d="M9.2 15.3c2.2-.3 4.2-1.9 5.2-4.2.4 1.8 2.1 3.3 4.2 3.8l-.1-2c1 1.3 2.6 2.1 4.3 2.4v4.1c0 3.2-3.2 5.2-6.8 5.2s-6.8-2-6.8-5.2Z" fill="#FFF0E9"/></g><g fill="#7954B1"><ellipse cx="12.6" cy="18" rx="1.32" ry="1.75"/><ellipse cx="19.4" cy="18" rx="1.32" ry="1.75"/></g><g fill="#fff"><circle cx="12.25" cy="17.35" r=".45"/><circle cx="19.05" cy="17.35" r=".45"/></g><path d="M8 28a8 8 0 0 1 16 0" fill="#B897EB" stroke="#211B31" stroke-width="1.3"/><path d="m11 22 9-1 3 2.7.6 4.7-11.8 1.1Z" fill="#FFE6B1" stroke="#211B31" stroke-width="1.3" stroke-linejoin="round"/><path d="m20 21 .3 3 2.7-.3M14 25l4-.5m-3.8 2.6 5.9-.7" stroke="#A56951" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/><g fill="#FFF0E9" stroke="#211B31" stroke-width=".8"><circle cx="11.9" cy="26" r="1.4"/><circle cx="22.6" cy="26" r="1.4"/></g></svg><span>场外小纸条</span></button><span id="status" class="status" role="status"></span></div>\
+ </style><div class="bar"><button type="button" id="open" title="场外小纸条" aria-label="场外小纸条" aria-haspopup="dialog"><svg viewBox="0 0 88 76" width="88" height="76" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><path id="tt-note-title-arc" d="M6 48Q44 -13 82 48"/></defs><g fill="none" transform="translate(14.4 18) scale(1.85)"><g stroke="#211B31" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M8.6 13.2C4.9 10.8 4.4 6.7 6.8 4.5c.4 3.2 2.5 4.1 5 5.1m11.6 3.6c3.7-2.4 4.2-6.5 1.8-8.7-.4 3.2-2.5 4.1-5 5.1" fill="#FFF0D4"/><path d="M7.6 16 4.3 14.7l1 4.1 3.4 1.7m15.7-4.5 3.3-1.3-1 4.1-3.4 1.7" fill="#E7C6F3"/><path d="M7.1 15a8.9 8.9 0 0 1 17.8 0v6.4l2 3.3-4.6-1.2-1.6 1.9H11.3l-1.6-1.9-4.6 1.2 2-3.3Z" fill="#F5F2FF"/><path d="M9.2 15.3c2.2-.3 4.2-1.9 5.2-4.2.4 1.8 2.1 3.3 4.2 3.8l-.1-2c1 1.3 2.6 2.1 4.3 2.4v4.1c0 3.2-3.2 5.2-6.8 5.2s-6.8-2-6.8-5.2Z" fill="#FFF0E9"/></g><g fill="#7954B1"><ellipse cx="12.6" cy="18" rx="1.32" ry="1.75"/><ellipse cx="19.4" cy="18" rx="1.32" ry="1.75"/></g><g fill="#fff"><circle cx="12.25" cy="17.35" r=".45"/><circle cx="19.05" cy="17.35" r=".45"/></g><path d="M8 28a8 8 0 0 1 16 0" fill="#B897EB" stroke="#211B31" stroke-width="1.3"/><path d="m11 22 9-1 3 2.7.6 4.7-11.8 1.1Z" fill="#FFE6B1" stroke="#211B31" stroke-width="1.3" stroke-linejoin="round"/><path d="m20 21 .3 3 2.7-.3M14 25l4-.5m-3.8 2.6 5.9-.7" stroke="#A56951" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/><g fill="#FFF0E9" stroke="#211B31" stroke-width=".8"><circle cx="11.9" cy="26" r="1.4"/><circle cx="22.6" cy="26" r="1.4"/></g></g><text fill="#f5e8ff" stroke="#21192d" stroke-width="2.1" paint-order="stroke" stroke-linejoin="round" font-family="Microsoft YaHei UI,PingFang SC,Noto Sans CJK SC,system-ui,sans-serif" font-size="13.3" font-weight="800" text-anchor="middle"><textPath href="#tt-note-title-arc" startOffset="50%" textLength="67" lengthAdjust="spacing">场外小纸条</textPath></text></svg></button><span id="status" class="status" role="status"></span></div>\
  <dialog aria-labelledby="title" aria-describedby="hint"><header><h2 id="title">场外小纸条</h2>\
  <p id="hint">写给正文 AI 的导演要求，保存后随聊天一起发送。</p></header>\
  <div class="content"><textarea id="note" maxlength="2000" aria-label="纸条内容" placeholder="例如：让店员先认出主角，用一句话带出他们以前见过。"></textarea>\
@@ -246,12 +247,21 @@
      if(committed)renderHistory();
    }
  }
+ function dragonRail(form) {
+    if(!form?.parentNode)return null;
+    let rail=document.getElementById('tt-dragon-launch-rail');
+    if(!rail){
+        rail=document.createElement('div');rail.id='tt-dragon-launch-rail';
+        rail.style.cssText='display:flex;align-items:center;flex-wrap:wrap;gap:0 12px;width:100%;min-width:0;box-sizing:border-box;flex:0 0 auto;padding:0 6px';
+    }
+    if(rail.parentNode!==form.parentNode||rail.nextElementSibling!==form)form.before(rail);
+    return rail;
+}
  function mount(){
    const input=document.getElementById('send_textarea');
    const form=input?.closest('form#send_form')||document.getElementById('send_form');
-   if(!form?.parentNode) return;
-   if(host.parentNode!==form.parentNode || host.nextElementSibling!==form)
-     form.before(host);
+   const rail=dragonRail(form);
+   if(rail && host.parentNode!==rail)rail.append(host);
  }
  $('open').onclick=()=>{
    if(dialog.open)return;

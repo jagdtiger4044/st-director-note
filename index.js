@@ -126,20 +126,41 @@
  const root=host.attachShadow({mode:'open'});
  root.innerHTML='<style>\
  :host{display:block;width:100%;box-sizing:border-box;flex:0 0 auto;color:var(--SmartThemeBodyColor,#eee);font-family:inherit}\
- .bar{display:flex;gap:.5em;align-items:center;padding:2px 6px;font-size:.9em;min-height:28px}\
- button{font:inherit;cursor:pointer;color:inherit;border:1px solid var(--SmartThemeBorderColor,#666);border-radius:6px;background:var(--SmartThemeBlurTintColor,#282828);padding:.3em .65em}\
- button:focus-visible,textarea:focus-visible{outline:2px solid #c69974;outline-offset:2px}\
- button[disabled]{opacity:.5;cursor:default}.status{opacity:.8;font-size:.88em}\
- dialog{width:min(510px, calc(100vw - 32px));box-sizing:border-box;color:inherit;background:var(--SmartThemeChatTintColor,#252525);border:1px solid var(--SmartThemeBorderColor,#666);border-radius:12px;padding:16px;font:inherit}\
- dialog::backdrop{background:#0008}h2{font-size:1.1em;margin:0 0 .5em}p{margin:.5em 0;font-size:.9em}\
- textarea{box-sizing:border-box;width:100%;resize:vertical;font:inherit;min-height:105px;color:inherit;background:var(--SmartThemeBlurTintColor,#171717);border:1px solid var(--SmartThemeBorderColor,#666);border-radius:6px;padding:8px}\
- footer{display:flex;gap:.5em;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}.primary{background:#76533a;color:#fff}.repeat{display:flex;align-items:center;gap:.4em;margin-top:.55em}\
+ .bar{display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center;padding:3px 6px;font-size:.85em;min-width:0}\
+ .bar button{font:inherit;cursor:pointer;color:inherit;border:1px solid var(--SmartThemeBorderColor,#666);border-radius:999px;background:var(--SmartThemeBlurTintColor,#282828);padding:.27em .68em;max-width:100%;white-space:normal}\
+ .bar .status{opacity:.8;font-size:.92em;white-space:normal;overflow-wrap:anywhere}\
+ dialog{--paper:#25221f;--ink:#f8eee1;--muted:#c9bcae;--rule:#52483f;--accent:#edc699;\
+ width:min(480px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);\
+ min-width:0;min-inline-size:0;box-sizing:border-box;margin:auto;padding:0;\
+ color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:16px;box-shadow:0 18px 50px #0009;\
+ font:400 clamp(14px,3.7vw,15px)/1.55 system-ui,"Segoe UI","Microsoft YaHei",sans-serif;letter-spacing:normal;white-space:normal;overflow-wrap:anywhere;overflow-x:hidden;overflow-y:auto;color-scheme:dark}\
+ dialog *{box-sizing:border-box;min-width:0}\
+ dialog::backdrop{background:#110e0bc2}\
+ header{padding:17px 20px 12px;border-bottom:1px solid #ffffff12;background:linear-gradient(135deg,#3b2d21,var(--paper) 82%)}\
+ h2{margin:0;font-size:1.3em;line-height:1.25;letter-spacing:.025em}\
+ #hint{margin:5px 0 0;color:var(--muted);font-size:.87em;white-space:normal}\
+ .content{padding:14px 20px 12px}\
+ textarea{display:block;width:100%;max-width:100%;min-height:104px;height:clamp(104px,23vh,138px);resize:vertical;border:1px solid var(--rule);border-radius:9px;padding:9px 11px;background:#191715;color:var(--ink);font:inherit;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:hidden}\
+ textarea::placeholder{color:#a49689;opacity:1}\
+ .repeat{display:flex;gap:8px;align-items:flex-start;margin-top:10px;color:var(--muted);font-size:.92em;cursor:pointer;white-space:normal}\
+ .repeat input{flex:none;accent-color:var(--accent);margin:5px 0 0}\
+ #warning{margin:8px 0 0;color:var(--muted);font-size:.87em;white-space:normal;overflow-wrap:anywhere}\
+ #warning:empty{display:none}\
+ footer{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:7px;padding:10px 20px 12px;border-top:1px solid #ffffff15;background:#211e1c}\
+ dialog button{padding:6px 11px;max-width:100%;border:1px solid var(--rule);border-radius:8px;background:#2a2521;color:var(--ink);font:inherit;font-size:.91em;white-space:normal;overflow-wrap:anywhere;cursor:pointer}\
+ dialog button:hover:not(:disabled){background:#392f27}\
+ dialog button:disabled{opacity:.48;cursor:default}\
+ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid #e5b78b;outline-offset:2px}\
+ #clear{margin-inline-end:auto;padding-inline:5px;border-color:transparent;background:transparent;color:var(--muted)}\
+ dialog .primary{background:var(--accent);border-color:var(--accent);color:#281d13;font-weight:650}\
+ dialog .primary:hover:not(:disabled){background:#f8d8ae}\
+ @media(max-width:360px){header,.content,footer{padding-inline:12px}footer{gap:5px}dialog button{padding-inline:7px}}\
  </style><div class="bar"><button type="button" id="open" aria-haspopup="dialog">📝 场外小纸条</button><span id="status" class="status" role="status"></span></div>\
- <dialog aria-labelledby="title" aria-describedby="hint"><h2 id="title">场外小纸条</h2>\
- <p id="hint">写给正文 AI 的导演要求。保存后照常发消息，不改输入框，也不会自动发送。</p>\
- <textarea id="note" maxlength="2000" aria-label="纸条内容" placeholder="例如：让店员先认出主角，用一句话带出他们以前见过。不替主角回答。"></textarea>\
- <label class="repeat"><input id="repeat" type="checkbox"> 每轮附带，直到清除</label>\
- <p id="warning" class="status" role="status"></p>\
+ <dialog aria-labelledby="title" aria-describedby="hint"><header><h2 id="title">场外小纸条</h2>\
+ <p id="hint">写给正文 AI 的导演要求，保存后随聊天一起发送。</p></header>\
+ <div class="content"><textarea id="note" maxlength="2000" aria-label="纸条内容" placeholder="例如：让店员先认出主角，用一句话带出他们以前见过。"></textarea>\
+ <label class="repeat"><input id="repeat" type="checkbox"> <span>每轮附带，直到清除</span></label>\
+ <p id="warning" class="status" role="status"></p></div>\
  <footer><button type="button" id="clear">清除纸条</button><button type="button" id="cancel">取消</button><button type="button" id="save" class="primary">保存纸条</button></footer></dialog>';
  const $=id=>root.getElementById(id);
  const dialog=root.querySelector('dialog');

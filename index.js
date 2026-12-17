@@ -9,6 +9,35 @@
    return id!=null && String(id).trim() && owner && !c.groupId?JSON.stringify([String(id),owner]):'';
  };
  const counters=new Map();
+ const HISTORY_KEY='st-director-note:sent:v1', HISTORY_LIMIT=5, CHAT_LIMIT=32;
+ let bank=[];
+ function readHistory(){
+   try{
+     const raw=window.localStorage.getItem(HISTORY_KEY);
+     if(!raw)return bank;
+     const data=JSON.parse(raw);
+     if(Array.isArray(data)){
+       bank=data.slice(0,CHAT_LIMIT).filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&Array.isArray(x[1])).map(([k,rows])=>[
+         k, rows.slice(0,HISTORY_LIMIT).filter(r=>r && text(r.body,2000) && Number.isFinite(r.at) && r.at>=0 && r.at<=8.64e15).map(r=>({body:text(r.body,2000),at:r.at,repeat:r.repeat===true}))
+       ]);
+     }
+   }catch{}
+   return bank;
+ }
+ function noteHistory(key){return readHistory().find(([k])=>k===key)?.[1]||[];}
+ function writeHistory(key,rows){
+   bank=readHistory().filter(([k])=>k!==key);
+   if(rows.length)bank.unshift([key,rows]);
+   bank=bank.slice(0,CHAT_LIMIT);
+   try{
+     if(bank.length)window.localStorage.setItem(HISTORY_KEY,JSON.stringify(bank));
+     else window.localStorage.removeItem(HISTORY_KEY);
+   }catch{}
+ }
+ function rememberSent(key,p){
+   const rows=noteHistory(key).filter(r=>r.body!==p.body||r.repeat!==p.repeat);
+   writeHistory(key,[{body:p.body,repeat:p.repeat,at:Date.now()},...rows].slice(0,HISTORY_LIMIT));
+ }
  function slot(scope){
    if(!counters.has(scope)){
      if(counters.size>=32)counters.delete(counters.keys().next().value);
@@ -106,6 +135,7 @@
      if(!msg || msg.is_user || msg.is_system || !msg.gen_finished || !text(msg.mes,2) || msg.mes.trim()==='...') return;
      const state=counters.get(a.scope);
      if(!state) return;
+     if(a.kind==='normal')rememberSent(a.scope,a.snap);
      state.replays.set(a.anchor,a.snap);
      state.attempts.delete(a.anchor);
      if(state.replays.size>64) state.replays.delete(state.replays.keys().next().value);
@@ -128,6 +158,8 @@
  :host{display:block;width:100%;box-sizing:border-box;flex:0 0 auto;color:var(--SmartThemeBodyColor,#eee);font-family:inherit}\
  .bar{display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center;padding:3px 6px;font-size:.85em;min-width:0}\
  .bar button{font:inherit;cursor:pointer;color:inherit;border:1px solid var(--SmartThemeBorderColor,#666);border-radius:999px;background:var(--SmartThemeBlurTintColor,#282828);padding:.27em .68em;max-width:100%;white-space:normal}\
+ .bar #open{display:inline-flex;align-items:center;gap:5px}\
+ .bar #open svg{display:block;flex:none;width:24px;height:24px}\
  .bar .status{opacity:.8;font-size:.92em;white-space:normal;overflow-wrap:anywhere}\
  dialog{--paper:#25221f;--ink:#f8eee1;--muted:#c9bcae;--rule:#52483f;--accent:#edc699;\
  width:min(480px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);\
@@ -146,6 +178,15 @@
  .repeat input{flex:none;accent-color:var(--accent);margin:5px 0 0}\
  #warning{margin:8px 0 0;color:var(--muted);font-size:.87em;white-space:normal;overflow-wrap:anywhere}\
  #warning:empty{display:none}\
+ .history{border-top:1px solid #ffffff17;margin-top:12px;padding-top:7px;color:var(--muted);font-size:.86em}\
+ .history[hidden]{display:none}\
+ .history summary{cursor:pointer;white-space:normal;width:fit-content}\
+ .history ul{margin:5px 0 0;padding:0;list-style:none;max-height:142px;overflow-y:auto}\
+ .history li+li{margin-top:4px}\
+ .history .recall{display:flex;align-items:center;gap:7px;text-align:start;width:100%}\
+ .history .recall span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\
+ .history .recall small{flex:none;color:var(--muted);font-variant-numeric:tabular-nums}\
+ .history .erase{display:block;margin:5px 0 0 auto;border-color:transparent;color:var(--muted);background:transparent}\
  footer{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:7px;padding:10px 20px 12px;border-top:1px solid #ffffff15;background:#211e1c}\
  dialog button{padding:6px 11px;max-width:100%;border:1px solid var(--rule);border-radius:8px;background:#2a2521;color:var(--ink);font:inherit;font-size:.91em;white-space:normal;overflow-wrap:anywhere;cursor:pointer}\
  dialog button:hover:not(:disabled){background:#392f27}\
@@ -155,18 +196,45 @@
  dialog .primary{background:var(--accent);border-color:var(--accent);color:#281d13;font-weight:650}\
  dialog .primary:hover:not(:disabled){background:#f8d8ae}\
  @media(max-width:360px){header,.content,footer{padding-inline:12px}footer{gap:5px}dialog button{padding-inline:7px}}\
- </style><div class="bar"><button type="button" id="open" aria-haspopup="dialog">📝 场外小纸条</button><span id="status" class="status" role="status"></span></div>\
+ </style><div class="bar"><button type="button" id="open" aria-haspopup="dialog"><svg viewBox="0 0 32 32" width="26" height="26" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><circle cx="16" cy="16" r="14.5" fill="#443044" stroke="#A2707B"/><g stroke="#211B31" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M8.6 13.2C4.9 10.8 4.4 6.7 6.8 4.5c.4 3.2 2.5 4.1 5 5.1m11.6 3.6c3.7-2.4 4.2-6.5 1.8-8.7-.4 3.2-2.5 4.1-5 5.1" fill="#FFF0D4"/><path d="M7.6 16 4.3 14.7l1 4.1 3.4 1.7m15.7-4.5 3.3-1.3-1 4.1-3.4 1.7" fill="#E7C6F3"/><path d="M7.1 15a8.9 8.9 0 0 1 17.8 0v6.4l2 3.3-4.6-1.2-1.6 1.9H11.3l-1.6-1.9-4.6 1.2 2-3.3Z" fill="#F5F2FF"/><path d="M9.2 15.3c2.2-.3 4.2-1.9 5.2-4.2.4 1.8 2.1 3.3 4.2 3.8l-.1-2c1 1.3 2.6 2.1 4.3 2.4v4.1c0 3.2-3.2 5.2-6.8 5.2s-6.8-2-6.8-5.2Z" fill="#FFF0E9"/></g><g fill="#7954B1"><ellipse cx="12.6" cy="18" rx="1.32" ry="1.75"/><ellipse cx="19.4" cy="18" rx="1.32" ry="1.75"/></g><g fill="#fff"><circle cx="12.25" cy="17.35" r=".45"/><circle cx="19.05" cy="17.35" r=".45"/></g><path d="M8 28a8 8 0 0 1 16 0" fill="#B897EB" stroke="#211B31" stroke-width="1.3"/><path d="m11 22 9-1 3 2.7.6 4.7-11.8 1.1Z" fill="#FFE6B1" stroke="#211B31" stroke-width="1.3" stroke-linejoin="round"/><path d="m20 21 .3 3 2.7-.3M14 25l4-.5m-3.8 2.6 5.9-.7" stroke="#A56951" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/><g fill="#FFF0E9" stroke="#211B31" stroke-width=".8"><circle cx="11.9" cy="26" r="1.4"/><circle cx="22.6" cy="26" r="1.4"/></g></svg><span>场外小纸条</span></button><span id="status" class="status" role="status"></span></div>\
  <dialog aria-labelledby="title" aria-describedby="hint"><header><h2 id="title">场外小纸条</h2>\
  <p id="hint">写给正文 AI 的导演要求，保存后随聊天一起发送。</p></header>\
  <div class="content"><textarea id="note" maxlength="2000" aria-label="纸条内容" placeholder="例如：让店员先认出主角，用一句话带出他们以前见过。"></textarea>\
  <label class="repeat"><input id="repeat" type="checkbox"> <span>每轮附带，直到清除</span></label>\
- <p id="warning" class="status" role="status"></p></div>\
+ <p id="warning" class="status" role="status"></p>\
+ <details class="history" id="history" hidden><summary id="historyTitle">最近发送</summary><ul id="historyList"></ul><button type="button" id="eraseHistory" class="erase">清空本聊天记录</button></details></div>\
  <footer><button type="button" id="clear">清除纸条</button><button type="button" id="cancel">取消</button><button type="button" id="save" class="primary">保存纸条</button></footer></dialog>';
  const $=id=>root.getElementById(id);
  const dialog=root.querySelector('dialog');
  const cap=()=>{const c=ctx();return hooked&&chatScope(c)&&c?.mainApi==='openai';};
  let scope=chatScope(ctx()), editing='';
- function refresh(changed=false){
+ function renderHistory(){
+   const rows=editing?noteHistory(editing):[];
+   $('history').hidden=!rows.length;
+   $('historyTitle').textContent='最近发送的纸条（'+rows.length+'）';
+   $('historyList').replaceChildren(...rows.map(row=>{
+     const item=document.createElement('li'),button=document.createElement('button'),label=document.createElement('span'),time=document.createElement('small');
+     button.type='button';button.className='recall';button.title=row.body;
+     label.textContent=row.body.replace(/\s+/g,' ');
+     time.textContent=new Date(row.at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:false});
+     button.append(label,time);
+     button.onclick=()=>{
+       if(editing!==chatScope(ctx()))return;
+       $('note').value=row.body;$('repeat').checked=row.repeat;
+       $('history').open=false;
+       $('warning').textContent='已带回编辑框，保存后才会随消息发送。';
+       $('note').focus();
+     };
+     item.append(button);return item;
+   }));
+ }
+ $('eraseHistory').onclick=()=>{
+   if(!editing||editing!==chatScope(ctx()))return;
+   if(!window.confirm('清空这个聊天的纸条历史？不会清除正在编辑或待发的纸条。'))return;
+   writeHistory(editing,[]);
+   renderHistory();$('note').focus();
+ };
+ function refresh(changed=false,committed=false){
    const next=chatScope(ctx());
    if(changed&&next!==scope&&dialog.open)dialog.close();
    scope=next;
@@ -175,6 +243,7 @@
    if(dialog.open){
      $('warning').textContent=cap()?'':'请打开单人角色聊天并使用 Legacy 聊天补全。';
      $('save').disabled=!cap();$('clear').disabled=!s?.pending;
+     if(committed)renderHistory();
    }
  }
  function mount(){
@@ -190,6 +259,7 @@
    const p=counters.get(scope)?.pending;
    $('note').value=p?.body||'';
    $('repeat').checked=!!p?.repeat;
+   $('history').open=false;renderHistory();
    dialog.showModal();refresh();$('note').focus();
  };
  $('cancel').onclick=()=>dialog.close();

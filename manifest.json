@@ -1,0 +1,9 @@
+{
+  "display_name": "场外小纸条",
+  "loading_order": 119,
+  "requires": [],
+  "optional": [],
+  "js": "index.js",
+  "author": "小小龙",
+  "version": "0.1.0"
+}
